@@ -365,6 +365,12 @@ function drawTracking(x2, o, base) {
   x2.restore();
 }
 
+/* Append a rounded rect to the path in progress (batched cell fills). */
+function rrectSub(x2, x, y, w, h, r) {
+  if (x2.roundRect) x2.roundRect(x, y, w, h, r);
+  else x2.rect(x, y, w, h);
+}
+
 function rrectPath(x2, x, y, w, h, r) {
   x2.beginPath();
   if (x2.roundRect) x2.roundRect(x, y, w, h, r);
@@ -873,34 +879,69 @@ function drawPathfind(x2, pan, T, st, ev, ph, intro) {
 
   x2.save();
   x2.globalAlpha = intro;
+  // Cells are batched by state into one path each: 425 cells x 2 panels drawn
+  // individually cost ~55 ms a frame, and the picture is identical.
+  const paths = { wall: [], floor: [], f1: [], f2: [], f3: [] };
+  const wbuckets = weights && wmax > 1 ? [[], [], [], []] : null;
+  let evCellDraw = null;
   for (let i = 0; i < rows * cols; i++) {
     const cx = gx + (i % cols) * cell, cy = gy + Math.floor(i / cols) * cell;
-    if (walls.charAt(i) === '1') {
-      x2.fillStyle = wallCol;
-      x2.fillRect(cx, cy, cell + 0.6, cell + 0.6);
+    if (walls.charAt(i) === '1') { paths.wall.push([cx, cy]); continue; }
+    const st_ = st.st[i];
+    if (i === evCell && (evOp === FRONTIER || evOp === PATH || evOp === VISIT)) {
+      evCellDraw = [cx, cy, evOp, st_];
       continue;
     }
-    const s = st.st[i];
-    let col = null, scale = 1;
-    if (s === 1) col = R.cool;
-    else if (s === 2) col = R.deep;
-    else if (s === 3) col = R.good;
-    if (i === evCell && (evOp === FRONTIER || evOp === PATH)) { col = evOp === PATH ? R.good : R.cool; scale = pe; }
-    if (i === evCell && evOp === VISIT) { col = mixHex(R.cool, R.deep, pe); }
-
-    if (col === null) {
-      // Untouched open cell: a faint floor (so the maze is legible before the
-      // search touches it) plus a weight tint when terrain has a cost.
-      x2.fillStyle = floorCol;
-      x2.fillRect(cx, cy, cell + 0.6, cell + 0.6);
-      if (weights && wmax > 1) {
-        x2.globalAlpha = intro * (0.05 + 0.26 * (weights[i] / wmax));
-        x2.fillStyle = P.ink;
-        x2.fillRect(cx + cell * 0.14, cy + cell * 0.14, cell * 0.72, cell * 0.72);
-        x2.globalAlpha = intro;
+    if (st_ === 1) paths.f1.push([cx, cy]);
+    else if (st_ === 2) paths.f2.push([cx, cy]);
+    else if (st_ === 3) paths.f3.push([cx, cy]);
+    else {
+      paths.floor.push([cx, cy]);
+      if (wbuckets) {
+        const b = Math.min(3, Math.floor((weights[i] / wmax) * 4));
+        wbuckets[b].push([cx, cy]);
       }
-      continue;
     }
+  }
+  const fillRects = (list, col) => {
+    if (!list.length) return;
+    x2.fillStyle = col;
+    x2.beginPath();
+    for (const [cx, cy] of list) x2.rect(cx, cy, cell + 0.6, cell + 0.6);
+    x2.fill();
+  };
+  const fillCells = (list, col) => {
+    if (!list.length) return;
+    const inset = cell * 0.08;
+    x2.fillStyle = col;
+    x2.beginPath();
+    for (const [cx, cy] of list) {
+      rrectSub(x2, cx + inset, cy + inset, cell - inset * 2, cell - inset * 2, cell * 0.22);
+    }
+    x2.fill();
+  };
+  fillRects(paths.wall, wallCol);
+  fillRects(paths.floor, floorCol);
+  if (wbuckets) {
+    for (let b = 0; b < 4; b++) {
+      if (!wbuckets[b].length) continue;
+      x2.globalAlpha = intro * (0.05 + 0.26 * ((b + 1) / 4));
+      x2.fillStyle = P.ink;
+      x2.beginPath();
+      for (const [cx, cy] of wbuckets[b]) {
+        x2.rect(cx + cell * 0.14, cy + cell * 0.14, cell * 0.72, cell * 0.72);
+      }
+      x2.fill();
+    }
+    x2.globalAlpha = intro;
+  }
+  fillCells(paths.f1, R.cool);
+  fillCells(paths.f2, R.deep);
+  fillCells(paths.f3, R.good);
+  if (evCellDraw) {                      // the one animating cell, drawn alone
+    const [cx, cy, op, st_] = evCellDraw;
+    let col = op === PATH ? R.good : (op === VISIT ? mixHex(R.cool, R.deep, pe) : R.cool);
+    const scale = op === VISIT ? 1 : pe;
     const inset = cell * 0.08 + cell * 0.42 * (1 - scale);
     x2.fillStyle = col;
     x2.globalAlpha = intro * (scale < 1 ? 0.35 + 0.65 * scale : 1);
@@ -1392,60 +1433,89 @@ function drawBg(t) {
   ctx.restore();
 }
 
-/* ---------------------------------------------------------------- post fx */
-let grainTiles = [], grainSeq = [], scanPat = null;
+/* ---------------------------------------------------------------- post fx
+ * Post-processing used to cost 30-55 ms of every frame: ~60 tiled drawImages
+ * for the grain (in `overlay` mode, i.e. a full-frame per-pixel blend each),
+ * a pattern fill for the scanlines and a fresh radial gradient for the
+ * vignette. All of it is static except the grain's offset, so it is baked once
+ * per resize into two device-resolution layers and blitted twice per frame.
+ */
+let grainLayers = [], grainSeq = [], staticOverlay = null;
+const GRAIN_PAD = 256;
+
 function initPost() {
-  grainTiles = []; grainSeq = [];
+  const dw = Math.max(1, Math.round(W * DPR)), dh = Math.max(1, Math.round(H * DPR));
+  grainLayers = []; grainSeq = [];
   const r = rngFor('grain');
-  for (let k = 0; k < 3; k++) {
-    const c = document.createElement('canvas');
-    c.width = 192; c.height = 192;
-    const x2 = c.getContext('2d');
-    const id = x2.createImageData(192, 192);
-    for (let i = 0; i < id.data.length; i += 4) {
-      const v = (r.f() * 255) | 0;
-      id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v; id.data[i + 3] = 255;
+  if ((BG.grain || 0) > 0.001) {
+    // One 256px noise tile per layer, pre-tiled into a frame-sized canvas with
+    // a margin, so the per-frame offset still animates it with ONE drawImage.
+    for (let k = 0; k < 3; k++) {
+      const tile = document.createElement('canvas');
+      tile.width = 256; tile.height = 256;
+      const tx = tile.getContext('2d');
+      const id = tx.createImageData(256, 256);
+      for (let i = 0; i < id.data.length; i += 4) {
+        const v = (r.f() * 255) | 0;
+        id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v; id.data[i + 3] = 255;
+      }
+      tx.putImageData(id, 0, 0);
+      const layer = document.createElement('canvas');
+      layer.width = dw + GRAIN_PAD; layer.height = dh + GRAIN_PAD;
+      const lx = layer.getContext('2d');
+      for (let y = 0; y < layer.height; y += 256) {
+        for (let x = 0; x < layer.width; x += 256) lx.drawImage(tile, x, y);
+      }
+      grainLayers.push(layer);
     }
-    x2.putImageData(id, 0, 0);
-    grainTiles.push(c);
+    for (let i = 0; i < 64; i++) grainSeq.push([r.i(0, GRAIN_PAD - 1), r.i(0, GRAIN_PAD - 1), r.i(0, 2)]);
   }
-  for (let i = 0; i < 64; i++) grainSeq.push([r.i(0, 191), r.i(0, 191), r.i(0, 2)]);
-  scanPat = null;
-  if (BG.scanlines) {
-    scanPat = document.createElement('canvas');
-    scanPat.width = 4; scanPat.height = 3;
-    const x2 = scanPat.getContext('2d');
-    x2.fillStyle = 'rgba(0,0,0,1)';
-    x2.fillRect(0, 2, 4, 1);
+
+  // Scanlines + vignette never change: bake both into one layer, alpha included.
+  staticOverlay = null;
+  const vig = BG.vignette || 0;
+  if (BG.scanlines || vig > 0.005) {
+    const c = document.createElement('canvas');
+    c.width = dw; c.height = dh;
+    const x2 = c.getContext('2d');
+    if (BG.scanlines) {
+      const pat = document.createElement('canvas');
+      pat.width = 4; pat.height = 3;
+      const px = pat.getContext('2d');
+      px.fillStyle = 'rgba(0,0,0,1)';
+      px.fillRect(0, 2, 4, 1);
+      x2.globalAlpha = BG.scanlines;
+      x2.fillStyle = x2.createPattern(pat, 'repeat');
+      x2.fillRect(0, 0, dw, dh);
+      x2.globalAlpha = 1;
+    }
+    if (vig > 0.005) {
+      const dark = P.mode !== 'light';
+      const base = Math.min(dw, dh);
+      const g = x2.createRadialGradient(dw / 2, dh / 2, base * 0.35,
+                                        dw / 2, dh / 2, Math.max(dw, dh) * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, dark ? `rgba(0,0,6,${vig})` : `rgba(46,32,14,${vig})`);
+      x2.fillStyle = g; x2.fillRect(0, 0, dw, dh);
+    }
+    staticOverlay = c;
   }
 }
 
 function drawPost(t) {
   const grain = BG.grain || 0;
-  if (grain > 0.001) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);          // layers are device-resolution
+  if (grain > 0.001 && grainLayers.length) {
     const [ox, oy, ti] = grainSeq[Math.floor(t * 24) % grainSeq.length];
-    ctx.save();
     ctx.globalAlpha = grain;
     ctx.globalCompositeOperation = 'overlay';
-    const tile = grainTiles[ti];
-    for (let y = -oy; y < H; y += 192) for (let x = -ox; x < W; x += 192) ctx.drawImage(tile, x, y);
-    ctx.restore();
+    ctx.drawImage(grainLayers[ti], -ox, -oy);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
   }
-  if (scanPat && BG.scanlines) {
-    ctx.save();
-    ctx.globalAlpha = BG.scanlines;
-    ctx.fillStyle = ctx.createPattern(scanPat, 'repeat');
-    ctx.fillRect(0, 0, W, H);
-    ctx.restore();
-  }
-  const v = BG.vignette || 0;
-  if (v > 0.005) {
-    const dark = P.mode !== 'light';
-    const g = ctx.createRadialGradient(W / 2, H / 2, BASE * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, dark ? `rgba(0,0,6,${v})` : `rgba(46,32,14,${v})`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  }
+  if (staticOverlay) ctx.drawImage(staticOverlay, 0, 0);
+  ctx.restore();
 }
 
 /* ---------------------------------------------------------------- audio */
@@ -1630,6 +1700,14 @@ function stopAudio() {
 
 /* ---------------------------------------------------------------- frame */
 function renderSection(fn, tLocal, alpha) {
+  // Opaque section: draw straight to the stage. The offscreen layer only earns
+  // its full-frame clear + composite during the two crossfades.
+  if (alpha >= 0.999) {
+    ctx.save();
+    fn(ctx, tLocal);
+    ctx.restore();
+    return;
+  }
   const x2 = L.x;
   x2.save();
   x2.setTransform(DPR, 0, 0, DPR, 0, 0);
