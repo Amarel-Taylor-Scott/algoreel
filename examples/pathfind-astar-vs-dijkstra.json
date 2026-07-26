@@ -1,0 +1,16 @@
+{
+  "title": "A* vs Dijkstra: same path, less searching",
+  "scene": "pathfind",
+  "algos": [
+    "astar",
+    "dijkstra"
+  ],
+  "params": {
+    "rows": 25,
+    "cols": 17,
+    "braid": 0.35
+  },
+  "takeaway": "Both return the same optimal route. A* expands fewer cells because its heuristic aims at the goal.",
+  "cta": "follow for more algorithm reels",
+  "kicker": "HEURISTIC SEARCH"
+}

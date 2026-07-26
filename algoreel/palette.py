@@ -146,7 +146,10 @@ def _series_colors(rng: Rng, bg: str, mode: str) -> list[str]:
 
 def _finish(bg, bg2, ink_hsl, accent_hsl, accent2_hsl, mode, rng: Rng):
     ink = ensure_contrast(ink_hsl, bg, 7.0)
-    dim = ensure_contrast((ink_hsl[0], ink_hsl[1] * 0.8, ink_hsl[2]), mix(bg, bg2, 0.5), 4.0)
+    # `dim` must actually be dimmer: starting it at ink's lightness let
+    # ensure_contrast return the very same hex, collapsing label-vs-value.
+    dim_l = ink_hsl[2] * 0.72 if mode == "dark" else min(0.62, ink_hsl[2] + 0.30)
+    dim = ensure_contrast((ink_hsl[0], ink_hsl[1] * 0.8, dim_l), mix(bg, bg2, 0.5), 4.0)
     accent = ensure_contrast(accent_hsl, bg, 3.0)
     accent2 = ensure_contrast(accent2_hsl, bg, 3.0)
     return {"bg": bg, "bg2": bg2, "ink": ink, "dim": dim,

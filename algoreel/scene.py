@@ -9,7 +9,13 @@ and a per-scene "params" object:
               "weight_range": [lo, hi]}      weights must be >= 1 (Dijkstra needs
                                              non-negative; the Manhattan heuristic
                                              needs >= 1 to stay admissible)
-  search     {"n": 8..256, "target": int|null, "present": bool, "spread": 1..9}
+  search     {"n": 8..256, "target": int|null, "target_rank": 0..1|null,
+              "present": bool, "spread": 1..9}      target_rank picks WHICH
+                                                    element to look for by
+                                                    position (0 = first, 1 =
+                                                    last); the probe counts on
+                                                    screen are still whatever
+                                                    the algorithms really do
   nqueens    {"n": 4..10}
   traverse   {"nodes": 5..14, "extra_edges": 0..12}
 
@@ -101,6 +107,17 @@ def _validate_search(p: dict, errors: list[str]) -> None:
     _bool_field(p, "present", "params", errors)
     if p.get("target") is not None and not _int(p["target"]):
         errors.append(f"params.target must be an integer or null (got {p['target']!r})")
+    tr = p.get("target_rank")
+    if tr is not None:
+        if not _num(tr):
+            errors.append(f"params.target_rank must be a number 0..1 (got {tr!r})")
+        elif not 0.0 <= tr <= 1.0:
+            errors.append(f"params.target_rank is {tr} — must be 0.0..1.0")
+        elif p.get("target") is not None:
+            errors.append("params has both target and target_rank — pick one")
+        elif p.get("present") is False:
+            errors.append("params.target_rank selects a value that IS in the array, "
+                          "so it cannot be combined with present: false")
 
 
 def _validate_nqueens(p: dict, errors: list[str]) -> None:

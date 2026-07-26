@@ -1,0 +1,18 @@
+{
+  "title": "Dijkstra pays for the ground it walks on",
+  "scene": "pathfind",
+  "algo": "dijkstra",
+  "params": {
+    "rows": 25,
+    "cols": 17,
+    "braid": 0.3,
+    "weighted": true,
+    "weight_range": [
+      1,
+      9
+    ]
+  },
+  "takeaway": "With terrain costs the shortest path and the cheapest path stop being the same thing.",
+  "cta": "save this for your next graph problem",
+  "kicker": "WEIGHTED GRAPHS"
+}

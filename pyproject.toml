@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "algoreel"
+version = "0.1.0"
+description = "Seeded algorithm-visualization reels (sorting, pathfinding, search, n-queens, graph traversal): one self-contained HTML in the browser, social-ready MP4 out of the recorder"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Amarel Taylor-Scott" }]
+keywords = ["algorithms", "visualization", "sorting", "pathfinding", "video", "canvas", "social-media", "reels", "computer-science", "education"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Education",
+]
+
+[project.optional-dependencies]
+record = ["playwright>=1.40"]
+
+[project.scripts]
+algoreel = "algoreel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["algoreel*"]
+
+[tool.setuptools.package-data]
+algoreel = ["engine.js", "template.html"]

@@ -1,0 +1,15 @@
+{
+  "title": "Quicksort vs Bubble sort",
+  "scene": "sort",
+  "algos": [
+    "quick",
+    "bubble"
+  ],
+  "params": {
+    "n": 40,
+    "order": "shuffled"
+  },
+  "takeaway": "Same 40 numbers. One algorithm asks far fewer questions.",
+  "cta": "follow for more algorithm reels",
+  "kicker": "O(n log n) vs O(n\u00b2)"
+}

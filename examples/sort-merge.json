@@ -1,0 +1,11 @@
+{
+  "title": "How merge sort actually writes the array",
+  "scene": "sort",
+  "algo": "merge",
+  "params": {
+    "n": 48,
+    "order": "shuffled"
+  },
+  "takeaway": "Merge sort never swaps. It splits, then writes the merged run back.",
+  "cta": "save this for your next interview"
+}

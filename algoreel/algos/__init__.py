@@ -141,6 +141,11 @@ def _search_setup(size, params, rng):
     values = searching.make_values(size, r, spread=int(params.get("spread", 3)))
     present = bool(params.get("present", True))
     target = params.get("target")
+    rank = params.get("target_rank")
+    if target is None and rank is not None and present:
+        # Explicitly demonstrate a chosen position in the array. Which element
+        # you look for is a choice; how many probes it takes is not.
+        target = values[max(0, min(size - 1, int(round(float(rank) * (size - 1)))))]
     if target is None:
         target = searching.pick_target(values, r.sub("target"), present)
     else:

@@ -1,0 +1,15 @@
+{
+  "title": "BFS finds the shortest way out. DFS just finds a way.",
+  "scene": "pathfind",
+  "algos": [
+    "bfs",
+    "dfs"
+  ],
+  "params": {
+    "rows": 25,
+    "cols": 17,
+    "braid": 0.2
+  },
+  "takeaway": "Breadth-first expands in rings, so the first time it reaches the exit is the shortest path.",
+  "cta": "save this maze"
+}

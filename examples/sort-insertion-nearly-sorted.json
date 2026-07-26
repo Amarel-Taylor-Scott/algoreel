@@ -1,0 +1,15 @@
+{
+  "title": "Insertion sort loves an almost-sorted array",
+  "scene": "sort",
+  "algos": [
+    "insertion",
+    "selection"
+  ],
+  "params": {
+    "n": 36,
+    "order": "nearly_sorted"
+  },
+  "takeaway": "Insertion sort adapts to order it finds. Selection sort never does.",
+  "cta": "follow for more algorithm reels",
+  "kicker": "BEST CASE MATTERS"
+}

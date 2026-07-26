@@ -1,0 +1,17 @@
+{
+  "title": "Binary search vs scanning every slot",
+  "scene": "search",
+  "algos": [
+    "binary",
+    "linear"
+  ],
+  "params": {
+    "n": 128,
+    "present": true,
+    "spread": 4,
+    "target_rank": 0.79
+  },
+  "takeaway": "128 sorted values, one target near the far end: seven probes, or a hundred-plus.",
+  "cta": "follow for more algorithm reels",
+  "kicker": "O(log n) vs O(n)"
+}

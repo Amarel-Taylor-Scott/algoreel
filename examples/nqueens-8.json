@@ -1,0 +1,11 @@
+{
+  "title": "8 queens, one board, zero attacks",
+  "scene": "nqueens",
+  "algo": "backtrack",
+  "params": {
+    "n": 8
+  },
+  "takeaway": "Backtracking is just this: place, fail fast, unwind, try the next column.",
+  "cta": "follow for more algorithm reels",
+  "kicker": "BACKTRACKING"
+}

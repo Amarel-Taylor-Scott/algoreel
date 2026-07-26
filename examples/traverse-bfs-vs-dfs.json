@@ -1,0 +1,15 @@
+{
+  "title": "Queue or stack? That is the whole difference.",
+  "scene": "traverse",
+  "algos": [
+    "bfs",
+    "dfs"
+  ],
+  "params": {
+    "nodes": 12,
+    "extra_edges": 5
+  },
+  "takeaway": "Same graph, same code. Pop the front and you get BFS; pop the top and you get DFS.",
+  "cta": "follow for more algorithm reels",
+  "kicker": "ONE LINE APART"
+}
