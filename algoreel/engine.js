@@ -124,6 +124,17 @@ function fontStr(role, px, o = {}) {
   const w = o.w || (role === 'display' ? (F.display_weight || 600) : (F.body_weight || 400));
   return (o.i ? 'italic ' : '') + w + ' ' + px + 'px "' + fam + '", ' + fb;
 }
+/* Type sizes are written for a 1080-wide design. The absolute floors and caps
+ * below them were sanity bounds for odd window shapes, but they also capped a
+ * 1440p or 4K render at 1080p type — the layout shrank as the resolution grew.
+ * clampPx scales those bounds with the frame, so a bigger render is the same
+ * picture with more pixels in it. */
+const DESIGN = 1080;
+const clampPx = (v, lo, hi) => {
+  const s = BASE / DESIGN;
+  return clamp(v, lo * s, hi * s);
+};
+
 const margins = () => ({ x: Math.max(34, W * 0.075), top: H * 0.10, bot: H * 0.12 });
 const upperIf = (s) => F.title_case === 'upper' ? String(s).toUpperCase() : String(s);
 const trackCol = (i) => P.series[i % P.series.length];
@@ -435,12 +446,12 @@ function buildLayouts() {
     });
     const y0 = H * 0.42 - tFit.h / 2;
     lay.title = {
-      kick, kickPx: clamp(BASE * 0.026, 13, 30),
+      kick, kickPx: clampPx(BASE * 0.026, 13, 30),
       fit: tFit, y0,
       tokens: toTokens(tFit, W / 2, y0),
       font: fontStr('display', tFit.px),
       barY: y0 + tFit.h + BASE * 0.045,
-      subPx: clamp(BASE * 0.024, 12, 28),
+      subPx: clampPx(BASE * 0.024, 12, 28),
     };
     // Sub-line under the rule: what is actually going to run.
     const sub = TRACKS.map((T) => T.def.label).join('   vs   ');
@@ -450,12 +461,12 @@ function buildLayouts() {
     const note = TRACKS.length === 1 ? (TRACKS[0].def.info || '') : '';
     if (note) {
       lay.title.note = fitBlock(x2, note, {
-        maxW: maxW * 0.86, maxH: H * 0.10, maxPx: clamp(BASE * 0.022, 12, 24),
+        maxW: maxW * 0.86, maxH: H * 0.10, maxPx: clampPx(BASE * 0.022, 12, 24),
         font: (px) => fontStr('body', px, { w: 400 }), lh: 1.45,
       });
     }
     if (SPEC.source) {
-      const sPx = clamp(BASE * 0.017, 11, 20);
+      const sPx = clampPx(BASE * 0.017, 11, 20);
       x2.letterSpacing = (sPx * 0.08) + 'px'; x2.font = fontStr('body', sPx, { w: 500 });
       lay.title.source = { text: SPEC.source, px: sPx, w: x2.measureText(SPEC.source).width };
     }
@@ -463,7 +474,7 @@ function buildLayouts() {
 
   // Viz header (persistent small title)
   {
-    const hPx = clamp(BASE * 0.023, 12, 28);
+    const hPx = clampPx(BASE * 0.023, 12, 28);
     x2.letterSpacing = (hPx * 0.14) + 'px';
     x2.font = fontStr('body', hPx, { w: 600 });
     let ht = upperIf(SPEC.title);
@@ -471,7 +482,7 @@ function buildLayouts() {
     if (ht !== upperIf(SPEC.title)) ht = ht.trimEnd() + '…';
     lay.header = { text: ht, px: hPx, w: x2.measureText(ht).width, y: H * 0.088 };
     if (SPEC.source) {
-      const sPx = clamp(BASE * 0.0150, 10, 18);
+      const sPx = clampPx(BASE * 0.0150, 10, 18);
       x2.letterSpacing = (sPx * 0.06) + 'px'; x2.font = fontStr('body', sPx, { w: 500 });
       lay.srcLine = { text: SPEC.source, px: sPx, w: x2.measureText(SPEC.source).width };
     }
@@ -480,13 +491,13 @@ function buildLayouts() {
   // Outro: takeaway + one stat row per track + the honest comparison note.
   {
     const rows = (SPEC.stats && SPEC.stats.rows) || [];
-    const rowPx = clamp(BASE * 0.026, 12, 30);
+    const rowPx = clampPx(BASE * 0.026, 12, 30);
     const rowH = rowPx * 3.5;
     const tFit = fitBlock(x2, SPEC.takeaway, {
       maxW: maxW * 0.94, maxH: H * 0.22, maxPx: BASE * 0.062,
       font: (px) => fontStr('display', px), lh: 1.24,
     });
-    const notePx = clamp(BASE * 0.022, 11, 24);
+    const notePx = clampPx(BASE * 0.022, 11, 24);
     let noteFit = null;
     if (SPEC.stats && SPEC.stats.note) {
       noteFit = fitBlock(x2, SPEC.stats.note, {
@@ -494,7 +505,7 @@ function buildLayouts() {
         font: (px) => fontStr('body', px, { w: 500 }), lh: 1.42,
       });
     }
-    const ctaPx = clamp(BASE * 0.026, 13, 30);
+    const ctaPx = clampPx(BASE * 0.026, 13, 30);
     const statsH = rows.length * rowH;
     const noteH = noteFit ? noteFit.h + BASE * 0.022 : 0;
     const ctaH = SPEC.cta ? ctaPx * 3.2 : BASE * 0.03;
@@ -695,7 +706,7 @@ function drawVizChrome(x2, t) {
 /* Panel header: algorithm, complexity, done badge. Returns the y the scene
  * body may start at. */
 function drawPanelHead(x2, pan, idx, tv) {
-  const T = pan.T, px = clamp(BASE * 0.0245, 12, 30);
+  const T = pan.T, px = clampPx(BASE * 0.0245, 12, 30);
   const col = trackCol(T.i);
   const y = pan.y;
   x2.save();
@@ -737,7 +748,7 @@ function drawPanelHead(x2, pan, idx, tv) {
 }
 
 /* Counter strip under a panel: "COMPARES 214 · SWAPS 88". */
-const COUNT_PX = () => clamp(BASE * 0.0215, 11, 26);
+const COUNT_PX = () => clampPx(BASE * 0.0215, 11, 26);
 const countersTop = (pan) => pan.y + pan.h - COUNT_PX() * 1.65;
 
 function drawCounters(x2, pan, items) {
@@ -980,7 +991,7 @@ function drawPathfind(x2, pan, T, st, ev, ph, intro) {
 function drawSearch(x2, pan, T, st, ev, ph, intro) {
   const vals = SETUP.values, n = vals.length, target = SETUP.target;
   const bodyTop = pan.bodyTop;
-  const labelH = clamp(BASE * 0.030, 16, 40) * 2.0;
+  const labelH = clampPx(BASE * 0.030, 16, 40) * 2.0;
   const top = bodyTop + labelH;
   // Reserve a band under the bars so the target line and its label can never
   // sit on the axis or under the counter strip.
@@ -1040,7 +1051,7 @@ function drawSearch(x2, pan, T, st, ev, ph, intro) {
   x2.beginPath(); x2.moveTo(pan.x, ty); x2.lineTo(pan.x + pan.w, ty); x2.stroke();
   x2.setLineDash([]);
 
-  const tPx = clamp(BASE * 0.024, 12, 28);
+  const tPx = clampPx(BASE * 0.024, 12, 28);
   x2.textBaseline = 'alphabetic';
   x2.letterSpacing = (tPx * 0.10) + 'px';
   x2.font = fontStr('body', tPx, { w: 700 });
@@ -1061,7 +1072,7 @@ function drawSearch(x2, pan, T, st, ev, ph, intro) {
     x2.beginPath();
     x2.moveTo(probeX, top - labelH * 0.20); x2.lineTo(probeX, bot);
     x2.stroke();
-    const pPx = clamp(BASE * 0.026, 13, 32);
+    const pPx = clampPx(BASE * 0.026, 13, 32);
     x2.letterSpacing = '0px';
     x2.font = fontStr('display', pPx, { w: F.display_weight });
     const ptxt = fmtInt(pv);
@@ -1081,7 +1092,7 @@ function drawSearch(x2, pan, T, st, ev, ph, intro) {
     }
   }
   if (st.miss) {
-    const mPx = clamp(BASE * 0.030, 14, 34);
+    const mPx = clampPx(BASE * 0.030, 14, 34);
     x2.globalAlpha = intro;
     x2.letterSpacing = (mPx * 0.12) + 'px';
     x2.font = fontStr('body', mPx, { w: 700 });
@@ -1183,7 +1194,7 @@ function drawNQueens(x2, pan, T, st, ev, ph, intro) {
     x2.stroke();
   }
   if (st.solved) {
-    const sPx = clamp(BASE * 0.028, 13, 32);
+    const sPx = clampPx(BASE * 0.028, 13, 32);
     x2.globalAlpha = intro;
     x2.textBaseline = 'alphabetic';
     x2.letterSpacing = (sPx * 0.16) + 'px';
@@ -1206,7 +1217,7 @@ function drawNQueens(x2, pan, T, st, ev, ph, intro) {
 function drawTraverse(x2, pan, T, st, ev, ph, intro) {
   const nodes = SETUP.nodes, edges = SETUP.edges;
   const isStack = T.setup.container === 'stack';
-  const chipPx = clamp(BASE * 0.024, 12, 28);
+  const chipPx = clampPx(BASE * 0.024, 12, 28);
   const contH = chipPx * 3.4;
   const bodyTop = pan.bodyTop;
   const bodyBot = pan.bodyBot - contH;
