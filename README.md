@@ -3,7 +3,7 @@
 Deterministic algorithm-visualization reels: **one scene JSON + one seed → one
 self-contained HTML page → a social-ready MP4.**
 
-Five scenes, thirteen algorithms, four visual themes, and a compare mode that
+Five scenes, fifteen algorithms, four visual themes, and a compare mode that
 races two algorithms **on the same input, on the same clock** — so the cheaper
 one visibly finishes first and the reel stamps the second it landed.
 
