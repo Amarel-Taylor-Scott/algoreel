@@ -4,7 +4,7 @@ Deterministic algorithm-visualization reels: **one scene JSON + one seed → one
 self-contained HTML page → a social-ready MP4.**
 
 Five scenes, fifteen algorithms, four visual themes, and a compare mode that
-races two algorithms **on the same input, on the same clock** — so the cheaper
+races two algorithms **on the same input, on the same clock** - so the cheaper
 one visibly finishes first and the reel stamps the second it landed.
 
 ```bash
@@ -34,13 +34,13 @@ An algorithm is a step sequence, not a curve, so it cannot be evaluated at an
 arbitrary time the way a physics table can. algoreel resolves that by moving
 **all** the computation to generate time:
 
-1. The algorithm runs **in Python**, appending an ordered list of events —
+1. The algorithm runs **in Python**, appending an ordered list of events -
    `[opcode, arg0, arg1?]` (`cmp`, `swap`, `set`, `visit`, `relax`, `place`,
    `pop`, …). The events *are* the animation; nothing about the algorithm runs
    in the browser.
 2. Every event is a pure state transition through one reducer
    (`algos/events.py :: apply_event`), mirrored 1:1 by `applyEvent` in
-   `engine.js` — and `tests/test_engine_parity.py` runs the JS reducer under
+   `engine.js` - and `tests/test_engine_parity.py` runs the JS reducer under
    node against the Python one to keep them honest.
 3. The engine maps frame time to an index, `idx = floor((t - intro) * rate)`,
    rebuilds state from the nearest **keyframe snapshot** (every 200 events, so
@@ -50,7 +50,7 @@ The result: motion is a pure function of `t`. Seeks are exact, `?fixedstep=1`
 recording is deterministic, and the same seed gives the same video frame for
 frame.
 
-Everything visible — bars, cells, queens, graph, labels, counters, film grain —
+Everything visible - bars, cells, queens, graph, labels, counters, film grain -
 is drawn on **one `<canvas>`**, so a canvas-only recorder captures the whole
 frame. The generated HTML honors the shared harness contract
 (`?autostart/?seed/?hud/?fixedstep/?loop/?music/?t`, `__start/__READY__/
@@ -96,7 +96,7 @@ This repo shows real runs, so it does not get to flatter them:
 - The outro comparison note is only produced when the numbers support it, and
   for pathfinding it leads with **route quality**: DFS expands fewer cells than
   BFS while returning a worse path, and calling that a win would mislead.
-- `target_rank` chooses *which* element a search demo looks for — an explicit,
+- `target_rank` chooses *which* element a search demo looks for - an explicit,
   documented choice. How many probes that takes is never touched.
 - A capped or shrunk scene says so.
 
@@ -114,7 +114,7 @@ Themes: `terminal` (phosphor + scanlines), `blueprint` (drafting indigo),
 `chalk` (warm paper, light), `synth` (violet arcade). The theme fixes the
 family; the seed picks the palette, type pairing, background field and the
 procedural WebAudio soundtrack inside it. Every palette is pushed through
-contrast floors — ink ≥ 7:1, and every semantic role colour ≥ 3:1 — for **every**
+contrast floors - ink ≥ 7:1, and every semantic role colour ≥ 3:1 - for **every**
 seed, tested over 200 of them.
 
 ## Recording
@@ -124,7 +124,7 @@ seed, tested over 200 of them.
 - `--mode frames` (default) steps the reel offline via `?fixedstep=1` + `__tick`,
   assembles at perfect CFR, and muxes audio from a separate realtime pass. This
   is the quality path.
-- `--mode av` captures in realtime — faster, fine for drafts.
+- `--mode av` captures in realtime - faster, fine for drafts.
 - `--shots "3,9,15"` writes QA stills instead of video.
 
 ```bash
@@ -161,10 +161,14 @@ examples/       eight ready-to-render scenes
 tests/          259 tests, including JS↔Python reducer parity under node
 ```
 
-## Analog 0-100 Calibration and Multi-Silo Org Brain Integration
+## Multi-Silo Analog 0-100 Org Brain Pipeline & Ecosystem
 
-- **Continuous calibration**: Pair `algoreel`'s deterministic tape counters and visual still inspections (`--shots`) with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor) when gating generated reels in automated creative pipelines.
-- **Agent discovery files**: Machine-readable agent metadata lives in [SKILL.md](SKILL.md), [llms.txt](llms.txt), and [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md).
-- **Multi-Silo Org Brain**: Index scene specs, QA stills, and sibling seeded-media engines together with [org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator) (`v0.8.0`), or try the free Multi-Silo Org Brain and 0-100 Org Grader at [teleionlabs.com](https://teleionlabs.com/) and [app.teleionlabs.com/grader](https://app.teleionlabs.com/grader).
+- **Continuous `0-100%` Analog Confidence Calibration (`70%` Default Usable Confidence)**: Pair `algoreel`'s measured event-tape counters, Python-to-JS reducer parity checks, WCAG contrast ratios, and `--shots` still inspections with a continuous `0-100%` (`0-100`) Analog Confidence and Epistemic Contention scale centered on **`70%` (`70/100`) Default Usable Confidence** - retaining draft or size-capped scenes in the analog creative ledger with their exact `0-100` score and tape telemetry rather than discarding runs behind opaque binary switches.
+- **[org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator)** (MIT): Pure-stdlib Multi-Silo Org Brain workspace generator (`v0.8.0`) with continuous `0-100` Analog Confidence, Signal Strength, and Epistemic Contention calibration, SCD2 snapshot deltas, and zero-dependency STDIO + Streamable HTTP `/mcp/v1` MCP server.
+- **[GitHub Portfolio Org Brain Playground](https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/)**: Interactive browser playground exploring multi-silo `0-100` analog confidence and contention across open-source repositories.
+- **[GitHub Multi-Silo Org Brain Example](https://teleionlabs.com/examples/github-org-brain)**: Reference walkthrough fusing CodeGraph, DocGraph, and seeded-media pipelines in an analog `0-100` Org Brain.
+- **[0-100 Analog Confidence & Contention Grader](https://teleionlabs.com/grader)**: Live grader scoring scene briefs, takeaway claims, and cross-silo epistemic contention on a continuous `0-100%` scale (`70%` Default Usable Confidence).
+- **[Teleion Labs Pricing & Vault Plans](https://teleionlabs.com/pricing)**: Free Sandbox plus Pro, Team, and Agency Multi-Silo Org Brain vaults with hosted remote MCP, vector search, and hybrid knowledge graphs.
+- Agent integration & citations: [SKILL.md](SKILL.md), [llms.txt](llms.txt), [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md), and [LICENSE](LICENSE).
 
-MIT licensed.
+MIT licensed - see [LICENSE](LICENSE).

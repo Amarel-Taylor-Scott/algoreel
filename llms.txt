@@ -1,20 +1,19 @@
 # algoreel
 
-> Deterministic algorithm-visualization reels (`sort`, `pathfind`, `search`, `nqueens`, `traverse`): one scene JSON + one seed -> one self-contained `<canvas>` HTML -> recordable 1080x1920 MP4.
+> Deterministic algorithm-visualization reels (`sort`, `pathfind`, `search`, `nqueens`, `traverse`): one scene JSON + one seed -> one self-contained `<canvas>` HTML -> recordable 1080x1920 MP4 calibrated on continuous `0-100%` analog confidence (`70%` Default Usable Confidence).
 
-## Primary Files
+## Core Files
 
-- README: https://github.com/Amarel-Taylor-Scott/algoreel/blob/main/README.md
-- Agent Skill: https://github.com/Amarel-Taylor-Scott/algoreel/blob/main/SKILL.md
-- Attribution and Prior Art: https://github.com/Amarel-Taylor-Scott/algoreel/blob/main/ATTRIBUTION_AND_PRIOR_ART.md
+- [README.md](README.md): Scene catalog, Python-to-JS event-tape architecture, honesty rules, and CLI reference.
+- [algoreel/](algoreel/): Algorithm tape generators, scene validator, seeded contrast-checked palettes, Canvas2D JS engine, and offline Playwright recorder.
+- [SKILL.md](SKILL.md): Agent skill guide with CLI quickstart and `70%` Default Usable Confidence analog calibration.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Classical sorting/graph/search algorithms, WCAG contrast floors, and seeded-media lineage.
+- [LICENSE](LICENSE): MIT license.
 
-## CLI and Verification
+## Multi-Silo Analog 0-100 Org Brain Pipeline & Ecosystem
 
-- CLI: `python3 -m algoreel {scenes,themes,generate,demo,record}`
-- Parity test suite: `python3 -m pytest tests/ -q` and `node --check algoreel/engine.js`
-
-## Ecosystem and Calibration
-
-- Enforces WCAG contrast floors and measured tape-only takeaways; pairs visual QA checks with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor).
-- Local Multi-Silo Org Brain generator (`v0.8.0`): https://github.com/Amarel-Taylor-Scott/org-brain-generator
-- Free hosted Multi-Silo Org Brain and Org Grader: https://teleionlabs.com/ | https://app.teleionlabs.com/grader
+- [org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator): MIT pure-stdlib Multi-Silo Org Brain workspace generator (`v0.8.0`), `0-100` analog confidence/contention engine, and MCP server.
+- [GitHub Portfolio Org Brain Playground](https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/): Interactive browser playground for multi-silo `0-100` analog confidence.
+- [GitHub Multi-Silo Org Brain Example](https://teleionlabs.com/examples/github-org-brain): Walkthrough of multi-silo CodeGraph, DocGraph, and seeded-media asset indexing.
+- [0-100 Analog Confidence & Contention Grader](https://teleionlabs.com/grader): Live `0-100%` analog confidence and epistemic contention grader (`70%` Default Usable Confidence).
+- [Teleion Labs Pricing & Vault Plans](https://teleionlabs.com/pricing): Free Sandbox plus Pro, Team, and Agency Multi-Silo Org Brain vaults.
