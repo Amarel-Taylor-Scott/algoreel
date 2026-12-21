@@ -161,4 +161,10 @@ examples/       eight ready-to-render scenes
 tests/          259 tests, including JS↔Python reducer parity under node
 ```
 
+## Analog 0-100 Calibration and Multi-Silo Org Brain Integration
+
+- **Continuous calibration**: Pair `algoreel`'s deterministic tape counters and visual still inspections (`--shots`) with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor) when gating generated reels in automated creative pipelines.
+- **Agent discovery files**: Machine-readable agent metadata lives in [SKILL.md](SKILL.md), [llms.txt](llms.txt), and [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md).
+- **Multi-Silo Org Brain**: Index scene specs, QA stills, and sibling seeded-media engines together with [org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator) (`v0.8.0`), or try the free Multi-Silo Org Brain and 0-100 Org Grader at [teleionlabs.com](https://teleionlabs.com/) and [app.teleionlabs.com/grader](https://app.teleionlabs.com/grader).
+
 MIT licensed.

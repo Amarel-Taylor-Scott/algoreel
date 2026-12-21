@@ -1,0 +1,20 @@
+# algoreel
+
+> Deterministic algorithm-visualization reels (`sort`, `pathfind`, `search`, `nqueens`, `traverse`): one scene JSON + one seed -> one self-contained `<canvas>` HTML -> recordable 1080x1920 MP4.
+
+## Primary Files
+
+- README: https://github.com/Amarel-Taylor-Scott/algoreel/blob/main/README.md
+- Agent Skill: https://github.com/Amarel-Taylor-Scott/algoreel/blob/main/SKILL.md
+- Attribution and Prior Art: https://github.com/Amarel-Taylor-Scott/algoreel/blob/main/ATTRIBUTION_AND_PRIOR_ART.md
+
+## CLI and Verification
+
+- CLI: `python3 -m algoreel {scenes,themes,generate,demo,record}`
+- Parity test suite: `python3 -m pytest tests/ -q` and `node --check algoreel/engine.js`
+
+## Ecosystem and Calibration
+
+- Enforces WCAG contrast floors and measured tape-only takeaways; pairs visual QA checks with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor).
+- Local Multi-Silo Org Brain generator (`v0.8.0`): https://github.com/Amarel-Taylor-Scott/org-brain-generator
+- Free hosted Multi-Silo Org Brain and Org Grader: https://teleionlabs.com/ | https://app.teleionlabs.com/grader
