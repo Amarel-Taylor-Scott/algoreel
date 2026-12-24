@@ -168,7 +168,7 @@ tests/          259 tests, including JS↔Python reducer parity under node
 - **[GitHub Portfolio Org Brain Playground](https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/)**: Interactive browser playground exploring multi-silo `0-100` analog confidence and contention across open-source repositories.
 - **[GitHub Multi-Silo Org Brain Example](https://teleionlabs.com/examples/github-org-brain)**: Reference walkthrough fusing CodeGraph, DocGraph, and seeded-media pipelines in an analog `0-100` Org Brain.
 - **[0-100 Analog Confidence & Contention Grader](https://teleionlabs.com/grader)**: Live grader scoring scene briefs, takeaway claims, and cross-silo epistemic contention on a continuous `0-100%` scale (`70%` Default Usable Confidence).
-- **[Teleion Labs Pricing & Vault Plans](https://teleionlabs.com/pricing)**: Free Sandbox plus Pro, Team, and Agency Multi-Silo Org Brain vaults with hosted remote MCP, vector search, and hybrid knowledge graphs.
+- [Teleion Labs](https://teleionlabs.com/): Your Org Brain is a combined graph and vector database that supercharges your bots and agents. [One price.](https://teleionlabs.com/pricing) $49 a month. Customer support. 30-day refund, no questions asked. That's it.
 - Agent integration & citations: [SKILL.md](SKILL.md), [llms.txt](llms.txt), [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md), and [LICENSE](LICENSE).
 
 MIT licensed - see [LICENSE](LICENSE).
